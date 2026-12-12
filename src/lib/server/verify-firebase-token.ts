@@ -1,5 +1,8 @@
 import type { NextRequest } from "next/server";
-import { getFirebaseAdminAuth } from "@/lib/firebase-admin";
+import {
+  FirebaseAdminConfigError,
+  getFirebaseAdminAuth,
+} from "@/lib/firebase-admin";
 
 export interface VerifiedFirebaseUser {
   uid: string;
@@ -38,15 +41,42 @@ export async function verifyFirebaseToken(
     throw new AuthVerificationError("Authentication token is empty.", 401);
   }
 
+  let adminAuth;
   try {
-    const decoded = await getFirebaseAdminAuth().verifyIdToken(idToken);
+    adminAuth = getFirebaseAdminAuth();
+  } catch (error) {
+    if (error instanceof FirebaseAdminConfigError) {
+      console.error("[verifyFirebaseToken] Admin configuration error.", {
+        name: error.name,
+      });
+      throw new AuthVerificationError(
+        "Server authentication service is not properly configured.",
+        503
+      );
+    }
+    throw new AuthVerificationError(
+      "Server authentication service is unavailable.",
+      503
+    );
+  }
+
+  try {
+    const decoded = await adminAuth.verifyIdToken(idToken);
     return {
       uid: decoded.uid,
       email: decoded.email ?? null,
       name: typeof decoded.name === "string" ? decoded.name : null,
       emailVerified: Boolean(decoded.email_verified),
     };
-  } catch {
+  } catch (error) {
+    const code =
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      typeof (error as { code?: unknown }).code === "string"
+        ? (error as { code: string }).code
+        : "unknown";
+    console.error("[verifyFirebaseToken] Token verification failed.", { code });
     throw new AuthVerificationError(
       "Invalid or expired authentication token.",
       401
