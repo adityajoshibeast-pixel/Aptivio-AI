@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" width="200" height="260" role="img" aria-label="Creative Color Block resume preview">
+  <rect width="200" height="260" fill="#ffffff"/>
+  <rect width="200" height="78" fill="#F97316"/>
+  <rect x="0" y="78" width="200" height="6" fill="#0EA5E9"/>
+  <circle cx="164" cy="30" r="26" fill="#FB923C" opacity="0.65"/>
+  <circle cx="176" cy="58" r="16" fill="#FDBA74" opacity="0.7"/>
+  <text x="18" y="36" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="800" fill="#ffffff">YOUR NAME</text>
+  <text x="18" y="50" font-family="Helvetica, Arial, sans-serif" font-size="7.5" fill="#FFF7ED">Creative Professional</text>
+  <text x="18" y="63" font-family="Helvetica, Arial, sans-serif" font-size="5.5" fill="#FFEDD5">email@example.com  •  +1 555 0100  •  portfolio.com</text>
+  <text x="18" y="98" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-weight="800" letter-spacing="1" fill="#EA580C">ABOUT ME</text>
+  <rect x="18" y="104" width="164" height="2.4" rx="1" fill="#94A3B8"/>
+  <rect x="18" y="110" width="156" height="2.4" rx="1" fill="#CBD5E1"/>
+  <rect x="18" y="116" width="132" height="2.4" rx="1" fill="#CBD5E1"/>
+  <text x="18" y="134" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-weight="800" letter-spacing="1" fill="#0284C7">EXPERIENCE</text>
+  <rect x="18" y="140" width="70" height="2.8" rx="1" fill="#1E293B"/>
+  <rect x="146" y="140" width="36" height="2.4" rx="1" fill="#F97316"/>
+  <rect x="18" y="147" width="48" height="2.2" rx="1" fill="#64748B"/>
+  <rect x="18" y="154" width="160" height="2" rx="1" fill="#CBD5E1"/>
+  <rect x="18" y="160" width="142" height="2" rx="1" fill="#CBD5E1"/>
+  <rect x="18" y="172" width="64" height="2.8" rx="1" fill="#1E293B"/>
+  <rect x="146" y="172" width="36" height="2.4" rx="1" fill="#F97316"/>
+  <rect x="18" y="179" width="44" height="2.2" rx="1" fill="#64748B"/>
+  <rect x="18" y="186" width="156" height="2" rx="1" fill="#CBD5E1"/>
+  <rect x="18" y="192" width="128" height="2" rx="1" fill="#CBD5E1"/>
+  <text x="18" y="210" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-weight="800" letter-spacing="1" fill="#EA580C">SKILLS</text>
+  <rect x="18" y="216" width="34" height="8" rx="4" fill="#FFEDD5"/>
+  <rect x="56" y="216" width="42" height="8" rx="4" fill="#FFEDD5"/>
+  <rect x="102" y="216" width="30" height="8" rx="4" fill="#FFEDD5"/>
+  <rect x="136" y="216" width="38" height="8" rx="4" fill="#FFEDD5"/>
+  <text x="18" y="240" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-weight="800" letter-spacing="1" fill="#0284C7">PROJECTS</text>
+  <rect x="18" y="246" width="164" height="2.2" rx="1" fill="#CBD5E1"/>
+</svg>

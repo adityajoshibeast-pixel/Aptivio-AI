@@ -1,0 +1,438 @@
+/* Strictly scoped Northstar resume styles — zero global dashboard leakage */
+.ns-resume {
+  --ns-ink: #18212b;
+  --ns-muted: #66717d;
+  --ns-line: #d9dee4;
+  --ns-accent: #315f7d;
+  --ns-paper: #ffffff;
+  --ns-soft: #f4f6f8;
+  --ns-serif: Georgia, "Times New Roman", serif;
+  --ns-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  box-sizing: border-box;
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 16mm 17mm;
+  background: var(--ns-paper);
+  color: var(--ns-ink);
+  font-family: var(--ns-sans);
+  font-size: 9.8pt;
+  line-height: 1.46;
+  overflow: visible;
+  overflow-wrap: break-word;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.ns-resume *,
+.ns-resume *::before,
+.ns-resume *::after {
+  box-sizing: border-box;
+}
+
+.ns-resume h1,
+.ns-resume h2,
+.ns-resume h3,
+.ns-resume p {
+  margin: 0;
+}
+
+.ns-resume a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ns-resume a:hover {
+  text-decoration: underline;
+}
+
+.ns-resume h1 {
+  font-size: 27pt;
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  color: var(--ns-ink);
+}
+
+.ns-resume h2 {
+  font-size: 8.6pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 9px;
+  color: var(--ns-accent);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.ns-resume h3 {
+  font-size: 10.4pt;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ns-ink);
+}
+
+.ns-resume p {
+  color: var(--ns-muted);
+}
+
+.ns-resume .ns-masthead {
+  margin-bottom: 20px;
+}
+
+.ns-resume .ns-title {
+  color: var(--ns-accent);
+  font-size: 11.4pt;
+  font-weight: 600;
+  margin-top: 5px;
+}
+
+.ns-resume .ns-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  margin-top: 12px;
+  color: var(--ns-muted);
+  font-size: 8.3pt;
+}
+
+/* Optional profile picture (ONLY rendered when user toggle is ON and image is valid) */
+.ns-resume .ns-avatar {
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  flex: 0 0 auto;
+  border: 1.5px solid var(--ns-line);
+}
+
+.ns-resume .ns-avatar-circle {
+  border-radius: 9999px;
+}
+
+.ns-resume .ns-avatar-rounded {
+  border-radius: 6px;
+}
+
+.ns-resume .ns-avatar-rail {
+  margin-bottom: 12px;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.ns-resume .ns-avatar-center {
+  margin: 0 auto 10px;
+}
+
+.ns-resume .ns-masthead-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ns-resume .ns-masthead-row-left {
+  justify-content: flex-start;
+}
+
+.ns-resume .ns-masthead-identity {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ns-resume .ns-summary {
+  font-size: 10pt;
+  line-height: 1.56;
+  color: #3d4a56;
+  margin-bottom: 18px;
+}
+
+.ns-resume .ns-section {
+  margin-top: 18px;
+}
+
+.ns-resume .ns-section:first-child {
+  margin-top: 0;
+}
+
+.ns-resume .ns-section h2 {
+  border-bottom: 1px solid var(--ns-line);
+  padding-bottom: 5px;
+  color: var(--ns-heading, var(--ns-accent));
+}
+
+.ns-resume.template-17 .ns-section h2 {
+  background: var(--ns-accent-fill, var(--ns-accent));
+  color: var(--ns-accent-fill-text, #ffffff);
+}
+
+.ns-resume .ns-entry {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  margin-bottom: 14px;
+}
+
+.ns-resume .ns-entry:last-child {
+  margin-bottom: 0;
+}
+
+.ns-resume .ns-entry-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ns-resume .ns-entry time {
+  color: var(--ns-muted);
+  font-size: 8.2pt;
+  white-space: nowrap;
+  padding-top: 1px;
+}
+
+.ns-resume .ns-org {
+  color: var(--ns-accent);
+  font-size: 8.8pt;
+  margin-top: 2px;
+}
+
+.ns-resume .ns-meta-link {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 8pt;
+  color: var(--ns-accent);
+  word-break: break-all;
+}
+
+.ns-resume .ns-bullets,
+.ns-resume .ns-list {
+  margin: 6px 0 0;
+  padding-left: 16px;
+}
+
+.ns-resume .ns-bullets li,
+.ns-resume .ns-list li {
+  margin: 3px 0;
+  font-size: 9pt;
+  color: #334155;
+}
+
+.ns-resume .ns-desc {
+  margin-top: 4px;
+  font-size: 8.9pt;
+  line-height: 1.48;
+  color: #334155;
+  white-space: pre-wrap;
+}
+
+.ns-resume .ns-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(150px, 0.85fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.ns-resume .ns-side .ns-section {
+  margin-top: 0;
+  margin-bottom: 18px;
+}
+
+.ns-resume .ns-skill-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.ns-resume .ns-skill-grid li {
+  background: var(--ns-soft);
+  border: 1px solid var(--ns-line);
+  border-radius: 3px;
+  padding: 4px 7px;
+  font-size: 8pt;
+  color: var(--ns-ink);
+}
+
+.ns-resume .ns-skill-meta {
+  color: var(--ns-muted);
+  font-size: 7.4pt;
+}
+
+.ns-resume .ns-skills-inline {
+  margin: 0;
+  font-size: 8.9pt;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.ns-resume .ns-single-col {
+  display: block;
+}
+
+.ns-resume .ns-timeline .ns-entry {
+  border-left: 2px solid var(--ns-accent);
+  padding-left: 12px;
+  position: relative;
+}
+
+.ns-resume .ns-timeline .ns-entry::before {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--ns-accent);
+  border-radius: 50%;
+  left: -4px;
+  top: 4px;
+}
+
+.ns-resume .ns-centered {
+  text-align: center;
+}
+
+.ns-resume .ns-centered .ns-contact {
+  justify-content: center;
+}
+
+.ns-resume.template-06 .ns-masthead {
+  text-align: center;
+}
+
+.ns-resume.template-06 .ns-contact {
+  justify-content: center;
+}
+
+/* Individual Northstar Visual Systems (template-01 .. template-25) */
+.ns-resume.template-02 { --ns-accent: #1c5960; --ns-soft: #f0f6f5; padding: 18mm; }
+.ns-resume.template-02 h1 { font-weight: 500; letter-spacing: -0.055em; }
+.ns-resume.template-02 .ns-masthead { border-bottom: 3px solid var(--ns-accent); padding-bottom: 16px; }
+
+.ns-resume.template-03 { --ns-accent: #40556a; --ns-soft: #f3f5f7; border-top: 12px solid var(--ns-accent); }
+.ns-resume.template-03 h1 { font-size: 25pt; letter-spacing: -0.02em; }
+
+.ns-resume.template-04 { --ns-accent: #6a5a45; --ns-soft: #f6f3ee; font-family: var(--ns-serif); }
+.ns-resume.template-04 h1,
+.ns-resume.template-04 h2,
+.ns-resume.template-04 h3 { font-family: var(--ns-serif); }
+.ns-resume.template-04 h2 { letter-spacing: 0.08em; font-size: 9.2pt; }
+.ns-resume.template-04 .ns-contact { font-family: var(--ns-sans); }
+
+.ns-resume.template-05 { --ns-accent: #7a3e4d; --ns-soft: #faf4f6; }
+.ns-resume.template-05 .ns-masthead { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: end; border-bottom: 1px solid var(--ns-ink); padding-bottom: 14px; }
+.ns-resume.template-05 .ns-contact { justify-content: flex-end; max-width: 240px; text-align: right; }
+
+.ns-resume.template-06 { --ns-accent: #202a33; --ns-soft: #f2f2f0; }
+.ns-resume.template-06 h1 { font-weight: 400; }
+.ns-resume.template-06 h2 { color: var(--ns-ink); border-bottom: 2px solid var(--ns-ink); }
+
+.ns-resume.template-07 { --ns-accent: #176b9f; --ns-soft: #edf5fa; border-left: 14px solid var(--ns-accent); }
+.ns-resume.template-07 .ns-masthead { background: var(--ns-soft); padding: 18px; margin: -16mm -17mm 20px; padding-left: 16mm; }
+
+.ns-resume.template-08 { --ns-accent: #28485a; --ns-soft: #eef3f5; }
+.ns-resume.template-08 .ns-masthead { display: flex; justify-content: space-between; gap: 22px; border-bottom: 1px solid var(--ns-line); padding-bottom: 14px; }
+.ns-resume.template-08 .ns-contact { display: block; text-align: right; max-width: 230px; margin-top: 0; }
+.ns-resume.template-08 .ns-contact span,
+.ns-resume.template-08 .ns-contact a { display: block; margin-bottom: 3px; }
+
+.ns-resume.template-09 { --ns-accent: #5d4b86; --ns-soft: #f4f1f9; padding: 0; display: grid; grid-template-columns: 64mm minmax(0, 1fr); }
+.ns-resume.template-09 .ns-masthead-rail { background: #332a4b; color: #ffffff; padding: 20mm 10mm; min-height: 297mm; }
+.ns-resume.template-09 .ns-masthead-rail h1 { color: #ffffff; font-size: 21pt; }
+.ns-resume.template-09 .ns-masthead-rail .ns-title { color: #d7b8ea; }
+.ns-resume.template-09 .ns-masthead-rail .ns-contact { display: block; color: #e6e0ef; margin-top: 12px; }
+.ns-resume.template-09 .ns-masthead-rail .ns-contact span,
+.ns-resume.template-09 .ns-masthead-rail .ns-contact a { display: block; margin-bottom: 6px; overflow-wrap: anywhere; }
+.ns-resume.template-09 .ns-masthead-rail h2 { color: #e2d6f5; border-bottom-color: rgba(255, 255, 255, 0.2); }
+.ns-resume.template-09 .ns-masthead-rail .ns-skill-grid li { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.2); color: #ffffff; }
+.ns-resume.template-09 .ns-masthead-rail .ns-skill-meta,
+.ns-resume.template-09 .ns-masthead-rail .ns-org,
+.ns-resume.template-09 .ns-masthead-rail .ns-desc,
+.ns-resume.template-09 .ns-masthead-rail time,
+.ns-resume.template-09 .ns-masthead-rail h3,
+.ns-resume.template-09 .ns-masthead-rail .ns-list li { color: #ebe6f4; }
+.ns-resume.template-09 .ns-content-col { padding: 18mm 14mm; }
+
+.ns-resume.template-10 { --ns-accent: #243d72; --ns-soft: #eef2fb; background: linear-gradient(135deg, #ffffff 0 78%, #edf2fb 78%); }
+.ns-resume.template-10 h1 { color: #243d72; }
+
+.ns-resume.template-11 { --ns-accent: #997020; --ns-soft: #faf6ed; border-top: 5px solid var(--ns-accent); }
+.ns-resume.template-11 h1 { font-size: 29pt; }
+
+.ns-resume.template-12 { --ns-accent: #395c55; --ns-soft: #eff5f2; border-right: 10px solid #dceae5; }
+.ns-resume.template-12 .ns-two-col { grid-template-columns: 1fr 1fr; }
+
+.ns-resume.template-13 { --ns-accent: #9b6b2f; --ns-soft: #fbf5ed; font-family: var(--ns-serif); padding: 20mm 18mm; }
+.ns-resume.template-13 h1 { font-size: 31pt; letter-spacing: -0.05em; }
+.ns-resume.template-13 h2 { font-family: var(--ns-sans); border: 0; color: var(--ns-accent); }
+
+.ns-resume.template-14 { --ns-accent: #9c4e58; --ns-soft: #fbf2f3; font-family: var(--ns-serif); }
+.ns-resume.template-14 .ns-masthead { text-align: center; }
+.ns-resume.template-14 .ns-contact { justify-content: center; font-family: var(--ns-sans); }
+.ns-resume.template-14 h2 { text-align: center; border: 0; font-family: var(--ns-sans); }
+
+.ns-resume.template-15 { --ns-accent: #3e596e; --ns-soft: #eff4f7; font-family: var(--ns-serif); border-bottom: 18px solid var(--ns-accent); }
+.ns-resume.template-15 h1 { font-size: 32pt; }
+.ns-resume.template-15 h2,
+.ns-resume.template-15 .ns-title,
+.ns-resume.template-15 .ns-org { font-family: var(--ns-sans); }
+
+.ns-resume.template-16 { --ns-accent: #68485f; --ns-soft: #f7f1f6; }
+.ns-resume.template-16 .ns-masthead { background: var(--ns-accent); color: #ffffff; padding: 20px; margin: -16mm -17mm 20px; }
+.ns-resume.template-16 .ns-masthead h1 { color: #ffffff; }
+.ns-resume.template-16 .ns-title,
+.ns-resume.template-16 .ns-contact { color: #f4dce9; }
+
+.ns-resume.template-17 { --ns-accent: #e35c3c; --ns-soft: #fff1ed; border-left: 20px solid #18212b; }
+.ns-resume.template-17 h1 { font-size: 29pt; }
+.ns-resume.template-17 .ns-section h2 { background: var(--ns-accent); color: #ffffff; display: inline-block; padding: 3px 8px; border: 0; }
+
+.ns-resume.template-18 { --ns-accent: #0e7771; --ns-soft: #eef8f6; padding: 14mm 17mm; }
+.ns-resume.template-18 .ns-masthead { display: flex; align-items: center; gap: 18px; border-bottom: 1px solid var(--ns-line); padding-bottom: 14px; }
+.ns-resume.template-18 .ns-monogram { width: 48px; height: 48px; border-radius: 9999px; background: var(--ns-accent); color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16pt; flex: 0 0 auto; }
+
+.ns-resume.template-19 { --ns-accent: #5940a0; --ns-soft: #f3f0fb; --ns-paper: #fffdf9; }
+.ns-resume.template-19 .ns-masthead { border-left: 8px solid var(--ns-accent); padding-left: 14px; }
+.ns-resume.template-19 h2 { font-size: 9.5pt; letter-spacing: 0.04em; text-transform: none; }
+
+.ns-resume.template-20 { --ns-accent: #1c6678; --ns-soft: #eef8fa; }
+.ns-resume.template-20 .ns-two-col { grid-template-columns: 1.25fr 0.85fr; }
+.ns-resume.template-20 .ns-side { background: var(--ns-soft); padding: 14px; border-radius: 4px; }
+
+.ns-resume.template-21 { --ns-accent: #2e7b66; --ns-soft: #eff8f4; padding: 14mm 17mm; }
+.ns-resume.template-21 .ns-masthead { text-align: center; }
+.ns-resume.template-21 .ns-contact { justify-content: center; }
+.ns-resume.template-21 .ns-summary { text-align: center; margin: 0 auto 18px; }
+
+.ns-resume.template-22 { --ns-accent: #486b9b; --ns-soft: #f0f4fa; border-top: 16px solid var(--ns-accent); }
+.ns-resume.template-22 .ns-masthead { display: grid; grid-template-columns: 1fr 185px; gap: 18px; }
+.ns-resume.template-22 .ns-contact { display: block; text-align: right; margin-top: 0; }
+.ns-resume.template-22 .ns-contact span,
+.ns-resume.template-22 .ns-contact a { display: block; margin-bottom: 3px; }
+
+.ns-resume.template-23 { --ns-accent: #bb6b39; --ns-soft: #fff5ee; padding: 18mm; }
+.ns-resume.template-23 h1 { font-size: 28pt; }
+.ns-resume.template-23 h2 { color: var(--ns-ink); letter-spacing: 0.08em; }
+
+.ns-resume.template-24 { --ns-accent: #27758a; --ns-soft: #eef7f9; padding: 0; display: grid; grid-template-columns: 52mm minmax(0, 1fr); }
+.ns-resume.template-24 .ns-masthead-rail { background: #edf6f7; padding: 20mm 9mm; min-height: 297mm; }
+.ns-resume.template-24 .ns-masthead-rail h1 { font-size: 20pt; }
+.ns-resume.template-24 .ns-masthead-rail .ns-contact { display: block; margin-top: 12px; }
+.ns-resume.template-24 .ns-masthead-rail .ns-contact span,
+.ns-resume.template-24 .ns-masthead-rail .ns-contact a { display: block; margin-bottom: 6px; overflow-wrap: anywhere; }
+.ns-resume.template-24 .ns-content-col { padding: 18mm 14mm; }
+
+.ns-resume.template-25 { --ns-accent: #8b4d68; --ns-soft: #faf0f5; font-family: var(--ns-serif); }
+.ns-resume.template-25 .ns-masthead { border-bottom: 4px double var(--ns-accent); padding-bottom: 16px; }
+.ns-resume.template-25 h2 { font-family: var(--ns-sans); }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  .ns-resume {
+    margin: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+}

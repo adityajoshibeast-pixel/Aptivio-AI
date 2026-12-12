@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" width="200" height="260" role="img" aria-label="Entry Level Fresh resume preview">
+  <rect width="200" height="260" fill="#ffffff"/>
+  <rect x="0" y="0" width="200" height="72" rx="0" fill="#059669"/>
+  <circle cx="164" cy="20" r="18" fill="#10B981" opacity="0.7"/>
+  <circle cx="178" cy="52" r="12" fill="#34D399" opacity="0.6"/>
+  <text x="18" y="32" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="800" fill="#ffffff">YOUR NAME</text>
+  <text x="18" y="46" font-family="Helvetica, Arial, sans-serif" font-size="7.5" fill="#D1FAE5">Recent Graduate · Aspiring Professional</text>
+  <text x="18" y="58" font-family="Helvetica, Arial, sans-serif" font-size="5.5" fill="#ECFDF5">email@example.com  •  +1 555 0100  •  City, State</text>
+  <text x="18" y="90" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-weight="800" letter-spacing="1" fill="#047857">CAREER OBJECTIVE</text>
+  <rect x="18" y="96" width="164" height="2.3" rx="1" fill="#94A3B8"/>
+  <rect x="18" y="102" width="150" height="2.3" rx="1" fill="#CBD5E1"/>
+  <rect x="18" y="108" width="128" height="2.3" rx="1" fill="#CBD5E1"/>
+  <text x="18" y="126" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-weight="800" letter-spacing="1" fill="#047857">EDUCATION</text>
+  <rect x="18" y="132" width="78" height="2.8" rx="1" fill="#065F46"/>
+  <rect x="146" y="132" width="36" height="2.4" rx="1" fill="#6EE7B7"/>
+  <rect x="18" y="139" width="56" height="2.2" rx="1" fill="#64748B"/>
+  <rect x="18" y="146" width="160" height="2" rx="1" fill="#CBD5E1"/>
+  <text x="18" y="164" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-weight="800" letter-spacing="1" fill="#047857">PROJECTS</text>
+  <rect x="18" y="170" width="64" height="2.6" rx="1" fill="#065F46"/>
+  <rect x="18" y="177" width="152" height="2" rx="1" fill="#CBD5E1"/>
+  <rect x="18" y="183" width="132" height="2" rx="1" fill="#CBD5E1"/>
+  <rect x="18" y="194" width="58" height="2.6" rx="1" fill="#065F46"/>
+  <rect x="18" y="201" width="146" height="2" rx="1" fill="#CBD5E1"/>
+  <text x="18" y="219" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-weight="800" letter-spacing="1" fill="#047857">SKILLS</text>
+  <rect x="18" y="225" width="32" height="8" rx="4" fill="#D1FAE5"/>
+  <rect x="54" y="225" width="40" height="8" rx="4" fill="#D1FAE5"/>
+  <rect x="98" y="225" width="34" height="8" rx="4" fill="#D1FAE5"/>
+  <rect x="136" y="225" width="42" height="8" rx="4" fill="#D1FAE5"/>
+  <text x="18" y="247" font-family="Helvetica, Arial, sans-serif" font-size="6.5" font-weight="800" letter-spacing="1" fill="#047857">ACHIEVEMENTS</text>
+</svg>
