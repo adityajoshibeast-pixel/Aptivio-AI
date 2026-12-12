@@ -183,3 +183,23 @@ test("authorizedFetch waits for authStateReady and retries exactly once with for
     globalThis.fetch = originalFetch;
   }
 });
+
+test("normalizePrivateKey handles quotes, trailing commas, escaped and double-escaped newlines", () => {
+  const adminMod = loadTs("../firebase-admin.ts");
+
+  const withQuotesCommaEscaped = '"-----BEGIN PRIVATE KEY-----\\nABC\\n-----END PRIVATE KEY-----\\n",';
+  const r1 = adminMod.normalizePrivateKey(withQuotesCommaEscaped);
+  assert.equal(r1.meta.hadTrailingComma, true);
+  assert.equal(r1.meta.hadSurroundingQuotes, true);
+  assert.equal(r1.meta.hadEscapedNewline, true);
+  assert.equal(r1.meta.hasBeginMarker, true);
+  assert.equal(r1.meta.hasEndMarker, true);
+  assert.equal(r1.meta.lineCount, 3);
+
+  const doubleEscaped = "-----BEGIN PRIVATE KEY-----\\\\nXYZ\\\\n-----END PRIVATE KEY-----\\\\n";
+  const r2 = adminMod.normalizePrivateKey(doubleEscaped);
+  assert.equal(r2.meta.hadDoubleEscapedNewline, true);
+  assert.equal(r2.meta.hasBeginMarker, true);
+  assert.equal(r2.meta.hasEndMarker, true);
+  assert.equal(r2.meta.lineCount, 3);
+});

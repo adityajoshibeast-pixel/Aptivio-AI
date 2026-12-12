@@ -48,6 +48,8 @@ export async function verifyFirebaseToken(
     if (error instanceof FirebaseAdminConfigError) {
       console.error("[verifyFirebaseToken] Admin configuration error.", {
         name: error.name,
+        stage: error.stage,
+        ...error.details,
       });
       throw new AuthVerificationError(
         "Server authentication service is not properly configured.",
