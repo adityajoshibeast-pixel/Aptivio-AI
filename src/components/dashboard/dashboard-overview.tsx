@@ -353,9 +353,6 @@ export function DashboardOverview() {
                 <div className="flex items-center justify-between">
                   <div>
                     <CardTitle>Your Skill Profile</CardTitle>
-                    <CardDescription>
-                      Recent skills saved in your PostgreSQL profile.
-                    </CardDescription>
                   </div>
                   <Button size="sm" variant="outline" asChild>
                     <Link href="/skills">View All</Link>

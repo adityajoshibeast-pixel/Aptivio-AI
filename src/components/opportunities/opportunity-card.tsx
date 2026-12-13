@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { CalendarClock, ChevronDown, ChevronUp, ExternalLink, MapPin } from "lucide-react";
+import { CalendarClock, ExternalLink, MapPin } from "lucide-react";
 import type { NormalizedOpportunity } from "@/lib/opportunities/types";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { OpportunitySaveButton } from "@/components/opportunities/opportunity-save-button";
 
@@ -16,7 +16,16 @@ interface OpportunityCardProps {
   showDetails?: boolean;
 }
 
-const PREVIEW_EXPAND_THRESHOLD = 140;
+const SUMMARY_MAX_CHARS = 180;
+
+function extractConciseSummary(job: NormalizedOpportunity): string {
+  const raw = (job.summary || job.description || "").replace(/\s+/g, " ").trim();
+  if (!raw) return "";
+  if (raw.length <= SUMMARY_MAX_CHARS) return raw;
+  const sliced = raw.slice(0, SUMMARY_MAX_CHARS);
+  const lastSpace = sliced.lastIndexOf(" ");
+  return `${(lastSpace > 80 ? sliced.slice(0, lastSpace) : sliced).trim()}…`;
+}
 
 function formatSalary(job: NormalizedOpportunity): string | null {
   if (job.salaryMin === null && job.salaryMax === null) return null;
@@ -53,15 +62,14 @@ export function OpportunityCard({
   onToggleSave,
   showDetails = false,
 }: OpportunityCardProps) {
-  const [expanded, setExpanded] = useState(false);
-
   const providerName = job.provider === "himalayas"
     ? "Himalayas"
     : job.provider === "jobicy" ? "Jobicy" : "JobsForce India";
 
+  const canSaveExternal = job.provider === "jobicy" || job.provider === "himalayas";
   const detailId = job.databaseId
     ? job.databaseId
-    : job.provider === "jobicy" || job.provider === "himalayas"
+    : canSaveExternal && job.externalId
       ? `${job.provider}:${job.externalId}`
       : null;
   const detailHref = detailId
@@ -74,8 +82,7 @@ export function OpportunityCard({
 
   const salaryLabel = formatSalary(job);
   const deadline = formatDeadline(job.expiresAt);
-  const previewText = (job.summary || job.description || "").trim();
-  const canTogglePreview = !showDetails && previewText.length > PREVIEW_EXPAND_THRESHOLD;
+  const conciseSummary = extractConciseSummary(job);
 
   return (
     <Card className="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-sm transition-colors hover:border-slate-300">
@@ -155,30 +162,11 @@ export function OpportunityCard({
           </div>
         )}
 
-        {/* Description Preview with Show More / Show Less */}
-        {!showDetails && previewText && (
-          <div className="mt-3 min-w-0">
-            <p
-              className={`text-xs leading-relaxed text-slate-600 break-words [overflow-wrap:anywhere] ${
-                expanded ? "whitespace-pre-line" : "line-clamp-2"
-              }`}
-            >
-              {expanded && job.description ? job.description : previewText}
-            </p>
-            {canTogglePreview && (
-              <button
-                type="button"
-                onClick={() => setExpanded((prev) => !prev)}
-                className="mt-1 inline-flex items-center gap-0.5 text-[11px] font-medium text-[#7557E8] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7557E8] focus-visible:ring-offset-1 rounded"
-              >
-                {expanded ? (
-                  <>Show less <ChevronUp className="h-3 w-3" /></>
-                ) : (
-                  <>Show more <ChevronDown className="h-3 w-3" /></>
-                )}
-              </button>
-            )}
-          </div>
+        {/* Concise Overview (2-3 lines max, no Show more / Show less) */}
+        {!showDetails && conciseSummary && (
+          <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-slate-600 break-words [overflow-wrap:anywhere]">
+            {conciseSummary}
+          </p>
         )}
 
         {/* Full Description (Detail Page) */}
@@ -192,42 +180,42 @@ export function OpportunityCard({
         )}
 
         {/* Footer: Attribution & Actions */}
-        <div className="mt-auto min-w-0 space-y-2.5 border-t border-slate-100 pt-3">
-          <a
-            href={job.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-w-0 max-w-full items-center gap-1 text-[11px] text-slate-400 hover:text-[#172554] hover:underline"
-            title={job.attributionText}
-          >
-            <span className="truncate">{job.attributionText}</span>
-            <ExternalLink className="h-3 w-3 shrink-0" />
-          </a>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+        <div className="mt-auto min-w-0 pt-3">
+          <div className="space-y-2.5 border-t border-slate-100 pt-3">
+            <a
+              href={job.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-w-0 max-w-full items-center gap-1 text-[11px] text-slate-400 hover:text-[#172554] hover:underline"
+              title={job.attributionText}
+            >
+              <span className="truncate">{job.attributionText}</span>
+              <ExternalLink className="h-3 w-3 shrink-0" />
+            </a>
+
+            <div className="flex flex-wrap items-center gap-2">
               <OpportunitySaveButton
-                opportunityId={job.databaseId || null}
+                opportunityId={detailId}
                 saved={saved}
                 saving={saving}
                 onToggle={onToggleSave}
               />
+
               {detailHref && !showDetails && (
-                <Link
-                  href={detailHref}
-                  className="text-xs font-medium text-[#7557E8] hover:underline"
-                >
-                  Details
-                </Link>
+                <Button asChild variant="outline" size="sm" className="h-8 px-3 text-xs font-medium text-[#172554] hover:border-[#7557E8]/40 hover:bg-[#F4F1FE] hover:text-[#7557E8]">
+                  <Link href={detailHref}>View Details</Link>
+                </Button>
               )}
+
+              <a
+                href={job.applicationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ml-auto inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#172554] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#1e326c]"
+              >
+                Apply <ExternalLink className="ml-1.5 h-3 w-3" />
+              </a>
             </div>
-            <a
-              href={job.applicationUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#172554] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#1e326c]"
-            >
-              Apply <ExternalLink className="ml-1.5 h-3 w-3" />
-            </a>
           </div>
         </div>
       </CardContent>

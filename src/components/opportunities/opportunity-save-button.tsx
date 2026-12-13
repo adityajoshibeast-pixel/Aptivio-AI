@@ -24,15 +24,20 @@ export function OpportunitySaveButton({
       size="sm"
       disabled={saving || unavailable}
       onClick={onToggle}
-      title={unavailable ? "Saving becomes available once this listing is added to the opportunity catalogue." : undefined}
+      className={`h-8 gap-1.5 px-3 text-xs font-medium ${
+        saved
+          ? "border-[#7557E8]/40 bg-[#F4F1FE] text-[#7557E8] hover:bg-[#EDE8FD]"
+          : "text-[#172554] hover:border-slate-300"
+      }`}
+      aria-pressed={saved}
       aria-label={unavailable ? "Saving unavailable for this listing" : saved ? "Remove saved opportunity" : "Save opportunity"}
     >
       {saving
-        ? <Loader2 className="h-4 w-4 animate-spin" />
+        ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
         : saved
-          ? <BookmarkCheck className="h-4 w-4 text-[#7557E8]" />
-          : <Bookmark className="h-4 w-4" />}
-      <span>{unavailable ? "Save unavailable" : saved ? "Saved" : "Save"}</span>
+          ? <BookmarkCheck className="h-3.5 w-3.5 text-[#7557E8]" />
+          : <Bookmark className="h-3.5 w-3.5" />}
+      <span>{unavailable ? "Unavailable" : saved ? "Saved" : "Save"}</span>
     </Button>
   );
 }

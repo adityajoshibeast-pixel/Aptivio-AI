@@ -156,27 +156,53 @@ export function OpportunityRadar() {
   ]);
 
   const toggleSaved = useCallback(async (job: NormalizedOpportunity) => {
-    const id = job.databaseId;
-    if (!id) return;
-    const wasSaved = savedIds.has(id);
+    const canSaveExternal = job.provider === "jobicy" || job.provider === "himalayas";
+    const requestId = job.databaseId
+      ? job.databaseId
+      : canSaveExternal && job.externalId
+        ? `${job.provider}:${job.externalId}`
+        : null;
+    if (!requestId) return;
+
+    const cardKey = `${job.provider}:${job.externalId}`;
+    const wasSaved = Boolean(job.databaseId && savedIds.has(job.databaseId));
     setSaveError(null);
-    setSavingIds((current) => new Set(current).add(id));
+    setSavingIds((current) => new Set(current).add(cardKey));
     try {
-      await authorizedFetch(`/api/opportunities/${id}/save`, {
-        method: wasSaved ? "DELETE" : "POST",
-      });
-      setSavedIds((current) => {
-        const next = new Set(current);
-        if (wasSaved) next.delete(id);
-        else next.add(id);
-        return next;
-      });
+      const result = await authorizedFetch<{ saved: boolean; opportunityId?: string }>(
+        `/api/opportunities/${encodeURIComponent(requestId)}/save`,
+        {
+          method: wasSaved ? "DELETE" : "POST",
+        }
+      );
+
+      const resolvedId = result.opportunityId || job.databaseId;
+      if (!wasSaved && resolvedId) {
+        setJobs((current) =>
+          current.map((item) =>
+            item.provider === job.provider && item.externalId === job.externalId
+              ? { ...item, databaseId: resolvedId }
+              : item
+          )
+        );
+        setSavedIds((current) => {
+          const next = new Set(current);
+          next.add(resolvedId);
+          return next;
+        });
+      } else if (wasSaved && job.databaseId) {
+        setSavedIds((current) => {
+          const next = new Set(current);
+          next.delete(job.databaseId!);
+          return next;
+        });
+      }
     } catch (err) {
       setSaveError(err instanceof ApiError ? err.message : "Unable to update saved opportunity.");
     } finally {
       setSavingIds((current) => {
         const next = new Set(current);
-        next.delete(id);
+        next.delete(cardKey);
         return next;
       });
     }
@@ -447,7 +473,7 @@ export function OpportunityRadar() {
                 key={`${job.provider}:${job.externalId}`}
                 opportunity={job}
                 saved={Boolean(job.databaseId && savedIds.has(job.databaseId))}
-                saving={Boolean(job.databaseId && savingIds.has(job.databaseId))}
+                saving={savingIds.has(`${job.provider}:${job.externalId}`)}
                 onToggleSave={() => void toggleSaved(job)}
               />
             ))}

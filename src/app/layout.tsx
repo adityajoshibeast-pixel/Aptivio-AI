@@ -21,6 +21,7 @@ const baloo2 = Baloo_2({
   weight: ["800"],
   variable: "--font-baloo2",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

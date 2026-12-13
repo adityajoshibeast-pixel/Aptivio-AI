@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink, ShieldAlert } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -114,11 +114,6 @@ export function OfficialSourceDirectory() {
               </li>
             ))}
           </ul>
-
-          <p className="flex items-center gap-1.5 border-t border-slate-100 pt-3 text-[11px] text-slate-400">
-            <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-            Automated ingestion remains disabled while source permissions are pending.
-          </p>
         </CardContent>
       </Card>
     </section>

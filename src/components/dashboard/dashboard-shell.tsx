@@ -199,9 +199,6 @@ export function DashboardShell({ children }: DashboardShellProps) {
             <Badge variant={isEmailVerified ? "success" : "demo"}>
               {isEmailVerified ? "Verified Account" : "Email Verification Pending"}
             </Badge>
-            <span className="text-xs text-slate-500">
-              Firebase Authenticated Session
-            </span>
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">

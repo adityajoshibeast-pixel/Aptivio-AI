@@ -1,217 +1,202 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import {
-  Brain,
-  CheckCircle2,
-  Loader2,
-  Palette,
-} from "lucide-react";
+import { AlertCircle, Compass, Loader2, RefreshCw } from "lucide-react";
 import { ApiError, authorizedFetch } from "@/lib/api-client";
 import { useAuth } from "@/hooks/useAuth";
 import {
-  PROFICIENCY_LEVELS,
-  SkillType,
-  normalizeSkillName,
   CAREER_PATHS,
-  matchPath,
-  getLearningRecommendations,
+  PROFICIENCY_LEVELS,
   computeOverallProgress,
   getGapActions,
+  getLearningRecommendations,
+  matchPath,
+  normalizeSkillName,
+  type ProficiencyLevel,
+  type SkillType,
 } from "@/lib/career-paths/catalog";
-import { AGE_RANGES, COUNTRIES } from "@/lib/constants";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { useParams } from "next/navigation";
+
+interface NormalizedUserSkill {
+  normalized_skill_name: string;
+  skill_type: SkillType;
+  proficiency_level: ProficiencyLevel;
+}
+
+type UserSkillApiRecord = {
+  normalized_skill_name?: string | null;
+  skill_type?: string | null;
+  proficiency_level?: string | null;
+};
+
+function sanitizeUserSkills(raw: unknown): NormalizedUserSkill[] {
+  if (!Array.isArray(raw)) return [];
+  const validLevels = new Set<string>(PROFICIENCY_LEVELS);
+  const result: NormalizedUserSkill[] = [];
+
+  for (const item of raw as UserSkillApiRecord[]) {
+    if (!item || typeof item !== "object") continue;
+    const rawName = typeof item.normalized_skill_name === "string" ? item.normalized_skill_name : "";
+    const normalizedName = normalizeSkillName(rawName);
+    if (!normalizedName) continue;
+
+    const skillType: SkillType =
+      item.skill_type === "Strength" || item.skill_type === "Interested"
+        ? item.skill_type
+        : "Interested";
+    const proficiency: ProficiencyLevel =
+      typeof item.proficiency_level === "string" && validLevels.has(item.proficiency_level)
+        ? (item.proficiency_level as ProficiencyLevel)
+        : "Beginner";
+
+    result.push({
+      normalized_skill_name: normalizedName,
+      skill_type: skillType,
+      proficiency_level: proficiency,
+    });
+  }
+
+  return result;
+}
 
 export function CareerPaths() {
-  const searchParams = useSearchParams();
-  const activeTab = searchParams.get("tab");
-  const { user, isEmailVerified } = useAuth();
-
-  const [userSkills, setUserSkills] = useState<Array<{
-    normalized_skill_name: string;
-    skill_type: SkillType;
-    proficiency_level: "Beginner" | "Intermediate" | "Advanced" | "Expert";
-  }>>([]);
+  const { user } = useAuth();
+  const [userSkills, setUserSkills] = useState<NormalizedUserSkill[]>([]);
   const [loadingSkills, setLoadingSkills] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [addingSkill, setAddingSkill] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
-  const [careerPathResults, setCareerPathResults] = useState<Map<string, {
-    match: ReturnType<typeof matchPath>;
-    recommendations: Array<{ skill: string; url: string; description: string }>;
-    actions: Array<{
-      skill: string;
-      pathId: string;
-      pathTitle: string;
-      suggestedProficiency: "Beginner" | "Intermediate" | "Advanced" | "Expert";
-    }>;
-  }>>(new Map());
-  const [overallProgress, setOverallProgress] = useState({
-    averageReadiness: 0,
-    pathsMatched: 0,
-    totalPaths: CAREER_PATHS.length,
-  });
-  const [loadingOverall, setLoadingOverall] = useState(true);
-
-  // Load user skills from API
-  useEffect(() => {
-    loadUserSkills();
-  }, []);
-
-  const loadUserSkills = async () => {
+  const loadUserSkills = useCallback(async () => {
     setLoadingSkills(true);
     setLoadError(null);
     try {
-      const result = await authorizedFetch<{ skills: UserSkillRecord[] }>("/api/user-skills");
-      const normalized = result.skills.map((skill) => ({
-        normalized_skill_name: skill.normalized_skill_name,
-        skill_type: skill.skill_type as SkillType,
-        proficiency_level: skill.proficiency_level as "Beginner" | "Intermediate" | "Advanced" | "Expert",
-      }));
-      setUserSkills(normalized);
+      const result = await authorizedFetch<{ skills?: UserSkillApiRecord[] }>("/api/user-skills");
+      setUserSkills(sanitizeUserSkills(result?.skills));
     } catch (err) {
-      setLoadError("Failed to load user skills.");
+      setLoadError(
+        err instanceof ApiError ? err.message : "Failed to load your saved skills."
+      );
+      setUserSkills([]);
     } finally {
       setLoadingSkills(false);
-      // Also compute progress after skills are loaded
-      computeProgress();
     }
-  };
+  }, []);
 
-  // Compute overall progress and per-path results
-  const computeProgress = async () => {
-    if (userSkills.length === 0) {
-      setOverallProgress({
-        averageReadiness: 0,
-        pathsMatched: 0,
-        totalPaths: CAREER_PATHS.length,
-      });
-      setCareerPathResults(new Map());
-      setLoadingOverall(false);
-      return;
-    }
+  useEffect(() => {
+    if (!user) return;
+    void loadUserSkills();
+  }, [user, loadUserSkills]);
 
-    // Compute overall progress
-    const overall = computeOverallProgress(userSkills);
-    setOverallProgress({
-      averageReadiness: overall.averageReadiness,
-      pathsMatched: overall.pathsMatched,
-      totalPaths: overall.totalPaths,
-    });
+  // Derived synchronously from userSkills so careerPathResults can never be stale or undefined.
+  const overallProgress = useMemo(() => computeOverallProgress(userSkills), [userSkills]);
 
-    // Compute per-path results
-    const results = new Map<string, {
-      match: ReturnType<typeof matchPath>;
-      recommendations: Array<{ skill: string; url: string; description: string }>;
-      actions: Array<{
-        skill: string;
-        pathId: string;
-        pathTitle: string;
-        suggestedProficiency: "Beginner" | "Intermediate" | "Advanced" | "Expert";
-      }>;
-    }>();
+  const careerPathResults = useMemo(() => {
+    const allActions = getGapActions(userSkills);
+    return new Map(
+      CAREER_PATHS.map((path) => {
+        const match = matchPath(userSkills, path);
+        const recommendations = getLearningRecommendations(userSkills, path);
+        const actions = allActions.filter((a) =>
+          (path.requiredSkills as readonly string[]).includes(a.skill)
+        );
+        return [path.id, { match, recommendations, actions }] as const;
+      })
+    );
+  }, [userSkills]);
 
-    for (const path of CAREER_PATHS) {
-      const match = matchPath(userSkills, path);
-      const recommendations = getLearningRecommendations(userSkills, path);
-      const allActions = getGapActions(userSkills);
-
-      // Filter actions to only those required by this path
-      const pathActions = allActions.filter((a) =>
-        (path.requiredSkills as readonly string[]).includes(a.skill)
-      );
-
-      results.set(path.id, {
-        match,
-        recommendations,
-        actions: pathActions,
-      });
-    }
-
-    setCareerPathResults(results);
-    setLoadingOverall(false);
-  };
-
-  // Add a missing skill via POST /api/user-skills
-  const addMissingSkill = async (skillName: string, proficiency: "Beginner" | "Intermediate" | "Advanced" | "Expert" = "Beginner") => {
-    setLoadingOverall(true); // show loading during add
+  const addMissingSkill = async (
+    skillName: string,
+    proficiency: ProficiencyLevel = "Beginner"
+  ) => {
+    const normalizedName = normalizeSkillName(skillName);
+    if (!normalizedName) return;
+    setAddingSkill(normalizedName);
+    setActionError(null);
 
     try {
-      const res = await authorizedFetch("/api/user-skills", {
+      await authorizedFetch("/api/user-skills", {
         method: "POST",
         body: JSON.stringify({
-          customSkillName: normalizeSkillName(skillName),
+          customSkillName: normalizedName,
           proficiencyLevel: proficiency,
           skillType: "Interested",
           yearsOfExperience: null,
         }),
       });
-
-      // Refresh skills after add
-      const refreshed = await authorizedFetch<{ skills: UserSkillRecord[] }>("/api/user-skills");
-      const normalized = refreshed.skills.map((skill) => ({
-        normalized_skill_name: skill.normalized_skill_name,
-        skill_type: skill.skill_type as SkillType,
-        proficiency_level: skill.proficiency_level as "Beginner" | "Intermediate" | "Advanced" | "Expert",
-      }));
-      setUserSkills(normalized);
-
-      // Recompute progress
-      await computeProgress();
-
-      // Show success feedback
-      window.setTimeout(() => {
-        // Could show a toast/snackbar here
-      }, 1500);
-    } catch (err: any) {
-      console.error("Failed to add skill:", err);
-      // Handle 409 duplicate
+      await loadUserSkills();
+    } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        // Skill already exists, just refresh
-        const refreshed = await authorizedFetch<{ skills: UserSkillRecord[] }>("/api/user-skills");
-        const normalized = refreshed.skills.map((skill) => ({
-          normalized_skill_name: skill.normalized_skill_name,
-          skill_type: skill.skill_type as SkillType,
-          proficiency_level: skill.proficiency_level as "Beginner" | "Intermediate" | "Advanced" | "Expert",
-        }));
-        setUserSkills(normalized);
-        await computeProgress();
+        // Skill already exists — refresh cleanly.
+        await loadUserSkills();
+      } else {
+        setActionError(
+          err instanceof ApiError ? err.message : "Unable to add this skill right now."
+        );
       }
+    } finally {
+      setAddingSkill(null);
     }
   };
 
-  // If not authenticated, show placeholder
   if (!user) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center p-8 text-slate-500">
-        <Loader2 className="h-6 w-6 animate-spin mr-3" />
-        <p>Sign in to explore career paths.</p>
+      <div className="flex min-h-[40vh] items-center justify-center p-8 text-sm text-slate-500">
+        Sign in to explore career paths.
       </div>
     );
   }
 
-  // If skills are still loading, show spinner
-  if (loadingSkills || loadingOverall) {
+  if (loadingSkills) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center p-8 text-slate-500">
-        <Loader2 className="h-6 w-6 animate-spin mr-3" />
-        <p>Loading career insights...</p>
+      <div className="flex min-h-[40vh] items-center justify-center p-8 text-sm text-slate-500">
+        <Loader2 className="mr-2.5 h-5 w-5 animate-spin text-[#7557E8]" />
+        Loading career insights...
       </div>
     );
   }
 
-  // If no skills, show empty state
+  if (loadError) {
+    return (
+      <div
+        role="alert"
+        className="mx-auto max-w-xl rounded-xl border border-red-200 bg-red-50 p-6 text-center"
+      >
+        <AlertCircle className="mx-auto h-8 w-8 text-red-500" />
+        <h2 className="mt-3 text-base font-semibold text-red-900">
+          Unable to load Career Paths
+        </h2>
+        <p className="mt-1 text-sm text-red-700">{loadError}</p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => void loadUserSkills()}
+          className="mt-4 gap-1.5"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          Try again
+        </Button>
+      </div>
+    );
+  }
+
   if (userSkills.length === 0) {
     return (
-      <div className="p-8 text-center text-slate-500">
-        <Loader2 className="mx-auto h-12 w-12 mb-4" />
-        <p>Add your skills in the Skills section to get personalized career path insights.</p>
-        <Button variant="violet" asChild className="mt-4 gap-1.5">
+      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+        <Compass className="mx-auto h-10 w-10 text-[#7557E8]" />
+        <h2 className="mt-3 text-lg font-semibold text-[#172554]">
+          Add your skills to unlock Career Paths
+        </h2>
+        <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
+          Save your strengths and areas of interest in My Skills to see personalized
+          readiness scores and skill-gap recommendations.
+        </p>
+        <Button variant="violet" asChild className="mt-5">
           <Link href="/skills">Manage Skills</Link>
         </Button>
       </div>
@@ -219,94 +204,129 @@ export function CareerPaths() {
   }
 
   return (
-    <div className="p-6 md:p-8">
+    <div className="min-w-0 space-y-6">
+      {actionError && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{actionError}</span>
+        </div>
+      )}
+
       {/* Overall progress summary */}
       <Card>
         <CardHeader>
           <CardTitle>Career Readiness</CardTitle>
           <CardDescription>
-            How your skills align with common career paths. Add more skills for better matches.
+            How your saved skills align with curated career paths.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Progress value={overallProgress.averageReadiness} />
-          <div className="text-sm text-slate-500 mt-2">
+          <div className="mt-2 text-sm text-slate-500">
             {overallProgress.pathsMatched} of {overallProgress.totalPaths} paths show 60%+ readiness
           </div>
         </CardContent>
       </Card>
 
       {/* Career path cards grid */}
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 mt-6">
+      <div className="grid min-w-0 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {CAREER_PATHS.map((path) => {
-          const result = careerPathResults.get(path.id)!;
+          const result = careerPathResults.get(path.id);
+          if (!result) return null;
 
           return (
-            <Card key={path.id} className="hover:shadow-soft">
-              <CardHeader>
-                <CardTitle>{path.title}</CardTitle>
-                <CardDescription>{path.headline}</CardDescription>
+            <Card key={path.id} className="flex min-w-0 flex-col hover:shadow-soft">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base text-[#172554]">{path.title}</CardTitle>
+                <CardDescription className="text-xs">{path.headline}</CardDescription>
               </CardHeader>
-              <CardContent>
-                <Progress value={result.match.readiness} className="mb-3" />
-                <div className="text-sm text-slate-500 mb-3">
-                  Readiness: {result.match.readiness}%
+              <CardContent className="flex flex-1 flex-col gap-3 text-xs">
+                <div>
+                  <Progress value={result.match.readiness} className="mb-1.5" />
+                  <div className="text-slate-500">Readiness: {result.match.readiness}%</div>
                 </div>
 
-                <div className="mb-3">
-                  <p className="font-medium text-slate-700">Strengths</p>
-                  {result.match.strengths.length > 0
-                    ? result.match.strengths.map((s) => (
-                        <Badge key={s.normalized_skill_name} variant="success" className="text-[10px] mb-1">
+                <div>
+                  <p className="mb-1 font-medium text-slate-700">Strengths</p>
+                  {result.match.strengths.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {result.match.strengths.map((s) => (
+                        <Badge key={s.normalized_skill_name} variant="success" className="text-[10px]">
                           {s.normalized_skill_name}
                         </Badge>
-                      ))
-                    : <span className="text-slate-400 text-xs">None</span>}
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="text-slate-400">None</span>
+                  )}
                 </div>
 
-                <div className="mb-3">
-                  <p className="font-medium text-slate-700">Areas of interest</p>
-                  {result.match.interested.length > 0
-                    ? result.match.interested.map((s) => (
-                        <Badge key={s.normalized_skill_name} variant="sky" className="text-[10px] mb-1">
+                <div>
+                  <p className="mb-1 font-medium text-slate-700">Areas of interest</p>
+                  {result.match.interested.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {result.match.interested.map((s) => (
+                        <Badge key={s.normalized_skill_name} variant="sky" className="text-[10px]">
                           {s.normalized_skill_name}
                         </Badge>
-                      ))
-                    : <span className="text-slate-400 text-xs">None</span>}
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="text-slate-400">None</span>
+                  )}
                 </div>
 
-                <div className="mb-3">
-                  <p className="font-medium text-slate-700">Gaps (skills to add)</p>
-                  {result.match.gaps.length > 0
-                    ? result.match.gaps.map((gap) => (
-                        <div key={gap} className="flex items-center gap-2 text-xs mt-1">
-                          <Badge variant="secondary" className="flex-1">
+                <div>
+                  <p className="mb-1 font-medium text-slate-700">Gaps (skills to add)</p>
+                  {result.match.gaps.length > 0 ? (
+                    <div className="space-y-1.5">
+                      {result.match.gaps.map((gap) => (
+                        <div key={gap} className="flex items-center gap-2">
+                          <Badge variant="secondary" className="min-w-0 flex-1 truncate text-[10px]">
                             {gap}
                           </Badge>
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => addMissingSkill(gap, "Beginner")}
-                            className="px-2 py-1 text-[10px]"
+                            disabled={addingSkill === gap}
+                            onClick={() => void addMissingSkill(gap, "Beginner")}
+                            className="h-7 shrink-0 px-2.5 text-[10px]"
                           >
-                            Add
+                            {addingSkill === gap ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              "Add"
+                            )}
                           </Button>
                         </div>
-                      ))
-                    : <span className="text-slate-400 text-xs">None</span>}
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="text-slate-400">None</span>
+                  )}
                 </div>
 
-                <div>
-                  <p className="font-medium text-slate-700 mt-2">Learning recommendations</p>
-                  {result.recommendations.length > 0
-                    ? result.recommendations.slice(0, 3).map((rec) => (
-                        <div key={rec.skill} className="text-xs mt-1">
-                          <a href={rec.url} target="_blank" rel="noopener" className="text-[#0284C7] hover:underline">
+                <div className="mt-auto border-t border-slate-100 pt-2.5">
+                  <p className="mb-1 font-medium text-slate-700">Learning recommendations</p>
+                  {result.recommendations.length > 0 ? (
+                    <div className="space-y-1">
+                      {result.recommendations.slice(0, 3).map((rec) => (
+                        <div key={rec.skill}>
+                          <Link
+                            href={rec.url}
+                            className="text-[#0284C7] hover:underline break-words [overflow-wrap:anywhere]"
+                          >
                             {rec.skill}: {rec.description}
-                          </a>
+                          </Link>
                         </div>
-                      ))
-                    : <span className="text-slate-400 text-xs">No specific recommendations</span>}
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="text-slate-400">No specific recommendations</span>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -316,10 +336,3 @@ export function CareerPaths() {
     </div>
   );
 }
-
-// Type for user skill records from API
-type UserSkillRecord = {
-  normalized_skill_name: string;
-  skill_type: string;
-  proficiency_level: string;
-};

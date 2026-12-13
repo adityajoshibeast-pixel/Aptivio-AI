@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, ChevronDown, ChevronUp, ExternalLink, Loader2, MapPin, RefreshCw, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { AlertCircle, ExternalLink, Loader2, MapPin, RefreshCw, Sparkles } from "lucide-react";
 import { ApiError, authorizedFetch } from "@/lib/api-client";
 import type { NormalizedOpportunity } from "@/lib/opportunities/types";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +15,7 @@ interface RecommendationsResponse {
 }
 
 const MAX_VISIBLE = 6;
-const PREVIEW_EXPAND_THRESHOLD = 130;
+const SUMMARY_MAX_CHARS = 160;
 
 function providerLabel(provider: NormalizedOpportunity["provider"]): string {
   if (provider === "himalayas") return "Himalayas";
@@ -22,10 +23,25 @@ function providerLabel(provider: NormalizedOpportunity["provider"]): string {
   return "JobsForce India";
 }
 
+function extractConciseSummary(job: NormalizedOpportunity): string {
+  const raw = (job.summary || job.description || "").replace(/\s+/g, " ").trim();
+  if (!raw) return "";
+  if (raw.length <= SUMMARY_MAX_CHARS) return raw;
+  const sliced = raw.slice(0, SUMMARY_MAX_CHARS);
+  const lastSpace = sliced.lastIndexOf(" ");
+  return `${(lastSpace > 70 ? sliced.slice(0, lastSpace) : sliced).trim()}…`;
+}
+
 function RecommendedCard({ job }: { job: NormalizedOpportunity }) {
-  const [expanded, setExpanded] = useState(false);
-  const previewText = (job.summary || "").trim();
-  const canToggle = previewText.length > PREVIEW_EXPAND_THRESHOLD;
+  const conciseSummary = extractConciseSummary(job);
+  const detailId = job.databaseId
+    ? job.databaseId
+    : job.provider === "jobicy" || job.provider === "himalayas"
+      ? `${job.provider}:${job.externalId}`
+      : null;
+  const detailHref = detailId
+    ? `/dashboard/opportunities/${encodeURIComponent(detailId)}`
+    : null;
 
   return (
     <Card className="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-sm transition-colors hover:border-slate-300">
@@ -33,7 +49,9 @@ function RecommendedCard({ job }: { job: NormalizedOpportunity }) {
         <div className="flex min-w-0 items-start justify-between gap-2.5">
           <div className="min-w-0 flex-1">
             <h3 className="text-sm font-semibold leading-snug text-[#172554] break-words [overflow-wrap:anywhere] line-clamp-2">
-              {job.title}
+              {detailHref
+                ? <Link href={detailHref} className="hover:text-[#7557E8] hover:underline">{job.title}</Link>
+                : job.title}
             </h3>
             <p className="mt-1 truncate text-xs font-medium text-slate-600">
               {job.companyName || "Employer not provided"}
@@ -65,50 +83,33 @@ function RecommendedCard({ job }: { job: NormalizedOpportunity }) {
           </div>
         )}
 
-        {previewText && (
-          <div className="mt-2.5 min-w-0">
-            <p
-              className={`text-xs leading-relaxed text-slate-600 break-words [overflow-wrap:anywhere] ${
-                expanded ? "whitespace-pre-line" : "line-clamp-2"
-              }`}
-            >
-              {previewText}
-            </p>
-            {canToggle && (
-              <button
-                type="button"
-                onClick={() => setExpanded((prev) => !prev)}
-                className="mt-1 inline-flex items-center gap-0.5 text-[11px] font-medium text-[#7557E8] hover:underline"
-              >
-                {expanded ? (
-                  <>Show less <ChevronUp className="h-3 w-3" /></>
-                ) : (
-                  <>Show more <ChevronDown className="h-3 w-3" /></>
-                )}
-              </button>
-            )}
-          </div>
+        {conciseSummary && (
+          <p className="mt-2.5 line-clamp-3 text-xs leading-relaxed text-slate-600 break-words [overflow-wrap:anywhere]">
+            {conciseSummary}
+          </p>
         )}
 
-        <div className="mt-auto flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-          <a
-            href={job.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-w-0 max-w-[60%] items-center gap-1 text-[11px] text-slate-400 hover:text-[#172554] hover:underline"
-            title={job.attributionText}
-          >
-            <span className="truncate">{job.attributionText}</span>
-            <ExternalLink className="h-3 w-3 shrink-0" />
-          </a>
-          <a
-            href={job.applicationUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#172554] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#1e326c]"
-          >
-            Apply <ExternalLink className="ml-1 h-3 w-3" />
-          </a>
+        <div className="mt-auto min-w-0 pt-3">
+          <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+            {detailHref && (
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="h-8 px-3 text-xs font-medium text-[#172554] hover:border-[#7557E8]/40 hover:bg-[#F4F1FE] hover:text-[#7557E8]"
+              >
+                <Link href={detailHref}>View Details</Link>
+              </Button>
+            )}
+            <a
+              href={job.applicationUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ml-auto inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#172554] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#1e326c]"
+            >
+              Apply <ExternalLink className="ml-1.5 h-3 w-3" />
+            </a>
+          </div>
         </div>
       </CardContent>
     </Card>

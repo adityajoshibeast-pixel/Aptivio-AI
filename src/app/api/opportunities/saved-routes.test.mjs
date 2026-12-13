@@ -125,6 +125,34 @@ function setup(opportunities = []) {
     "./http": http,
     "./sanitize": sanitize,
   });
+  const fakeOpportunityRow = {
+    id: "99999999-9999-4999-8999-999999999999",
+    provider: "jobicy",
+    externalId: "live-1",
+    title: "Live Remote Engineer",
+    companyName: "Example Org",
+    companyDisplayType: "employer",
+    description: "Build web applications.",
+    summary: "Build web applications.",
+    location: "India",
+    country: "India",
+    remoteEligibility: "India",
+    employmentType: "Full Time",
+    experienceLevel: "Mid",
+    salaryMin: null,
+    salaryMax: null,
+    salaryCurrency: null,
+    salaryPeriod: null,
+    skills: [],
+    category: "Engineering",
+    publishedAt: "2026-12-01T00:00:00Z",
+    expiresAt: null,
+    sourceUrl: "https://jobicy.com/jobs/live-1",
+    applicationUrl: "https://jobicy.com/jobs/live-1",
+    attributionText: "Source: Jobicy",
+    lastVerifiedAt: "2026-12-01T00:00:00Z",
+    sourceStatus: "active",
+  };
   const sharedMocks = {
     "next/server": { NextResponse: { json: (body, options = {}) => ({ body, status: options.status ?? 200 }) } },
     "@/lib/server/verify-firebase-token": {
@@ -137,6 +165,17 @@ function setup(opportunities = []) {
       },
     },
     "@/lib/supabase/admin": { getSupabaseAdmin: () => database },
+    "@/lib/opportunities/adapters": {
+      opportunityAdapters: {
+        jobicy: {
+          getJobDetails: async (externalId) =>
+            externalId === "live-1" ? fakeOpportunityRow : null,
+        },
+        himalayas: {
+          getJobDetails: async () => null,
+        },
+      },
+    },
     "@/lib/opportunities/presentation": presentation,
     "@/lib/opportunities/sanitize": sanitize,
   };
